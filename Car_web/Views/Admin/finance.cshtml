@@ -1,0 +1,617 @@
+﻿@using Car_web.Models
+@model List<CreditApplication>
+
+@{
+    Layout = "_Dashboard";
+    ViewData["Title"] = "Credit Applications";
+    int count = 1;
+}
+
+<style>
+    .credit-container {
+        padding: 30px 20px;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border-radius: 20px;
+        padding: 35px 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(13, 110, 253, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+    .page-header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .page-title-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .page-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+    .page-title {
+        color: white;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 0.5px;
+    }
+
+    .page-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .stat-badge {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .stat-badge i {
+            font-size: 18px;
+        }
+
+    .application-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 25px;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        padding: 20px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .app-number {
+        color: white;
+        font-size: 20px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .app-number i {
+            font-size: 22px;
+        }
+
+    .btn-delete-header {
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-delete-header:hover {
+            background: #dc3545;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+
+    .card-body-custom {
+        padding: 35px 30px;
+    }
+
+    .info-section {
+        margin-bottom: 30px;
+    }
+
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title i {
+            color: #0d6efd;
+            font-size: 18px;
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-size: 15px;
+        color: #2d3748;
+        font-weight: 500;
+    }
+
+    .info-value-highlight {
+        color: #0d6efd;
+        font-weight: 600;
+    }
+
+    .nested-list {
+        background: #f7fafc;
+        border-radius: 12px;
+        padding: 15px 20px;
+        margin-top: 10px;
+    }
+
+        .nested-list .info-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+            .nested-list .info-item:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+            .nested-list .info-item:first-child {
+                padding-top: 0;
+            }
+
+    .badge-custom {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        display: inline-block;
+    }
+
+    .badge-yes {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-no {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            color: #718096;
+            font-size: 15px;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .credit-container {
+            padding: 20px 10px;
+        }
+
+        .page-header {
+            padding: 25px 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+        }
+
+        .page-header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .card-header-custom {
+            padding: 18px 20px;
+        }
+
+        .card-body-custom {
+            padding: 25px 20px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .app-number {
+            font-size: 18px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .page-icon {
+            width: 50px;
+            height: 50px;
+        }
+
+            .page-icon i {
+                font-size: 24px;
+            }
+
+        .page-title {
+            font-size: 22px;
+        }
+
+        .stat-badge {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+    }
+</style>
+
+<div class="credit-container">
+    <div class="page-header">
+        <div class="page-header-content">
+            <div class="page-title-section">
+                <div class="page-icon">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div>
+                    <h2 class="page-title">Credit Applications</h2>
+                    <p class="page-subtitle">Review and manage customer financing applications</p>
+                </div>
+            </div>
+            @if (Model != null && Model.Any())
+            {
+                <div class="stat-badge">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>@Model.Count Applications</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var row in Model)
+        {
+            <div class="application-card">
+                <div class="card-header-custom">
+                    <div class="app-number">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Application #@count</span>
+                    </div>
+                    <form asp-action="DeleteFinance" asp-controller="Admin" asp-route-id="@row.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this application?');" style="margin: 0;">
+                        <button type="submit" class="btn-delete-header">
+                            <i class="fas fa-trash-alt"></i>
+                            Delete
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card-body-custom">
+                    <!-- Basic Info -->
+                    <div class="info-section">
+                        <div class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Application Details</span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Application ID</span>
+                                <span class="info-value info-value-highlight">#@row.Id</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Application Type</span>
+                                <span class="info-value">@row.ApplicationType</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Relationship</span>
+                                <span class="info-value">@row.Relationship</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Vehicle ID</span>
+                                <span class="info-value">@row.VehicleId</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Intended Use</span>
+                                <span class="info-value">@row.IntendedUse</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Condition</span>
+                                <span class="info-value">@row.Condition</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Purchase Info -->
+                    <div class="info-section">
+                        <div class="section-title">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Purchase Information</span>
+                        </div>
+                        <div class="nested-list">
+                            <div class="info-item">
+                                <span class="info-label">Purchase Type</span>
+                                <span class="info-value">@row.PurchaseType</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Preferred Term</span>
+                                <span class="info-value">@row.PreferredTerm</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Purchase Months</span>
+                                <span class="info-value">@row.PurchaseMonths</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Lease Miles Per Year</span>
+                                <span class="info-value">@row.LeaseMilesPerYear</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Down Payment</span>
+                                <span class="info-value info-value-highlight">@row.DownPayment?.ToString("C")</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Monthly Payment</span>
+                                <span class="info-value info-value-highlight">@row.MonthlyPayment?.ToString("C")</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Amount To Finance</span>
+                                <span class="info-value info-value-highlight">@row.AmountToFinance?.ToString("C")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trade Info -->
+                    <div class="info-section">
+                        <div class="section-title">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Trade-In Information</span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Has Trade-In</span>
+                                <span class="badge-custom @(row.HasTrade ? "badge-yes" : "badge-no")">
+                                    @(row.HasTrade ? "Yes" : "No")
+                                </span>
+                            </div>
+                        </div>
+                        @if (row.HasTrade)
+                        {
+                            <div class="nested-list">
+                                <div class="info-item">
+                                    <span class="info-label">Vehicle</span>
+                                    <span class="info-value">@row.TradeYear @row.TradeMake @row.TradeModel</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Mileage</span>
+                                    <span class="info-value">@row.TradeMileage km</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">VIN</span>
+                                    <span class="info-value">@row.TradeVIN</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Payoff Value</span>
+                                    <span class="info-value">@row.TradePayoffValue</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Notes</span>
+                                    <span class="info-value">@row.TradeNotes</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Personal Info -->
+                    <div class="info-section">
+                        <div class="section-title">
+                            <i class="fas fa-user"></i>
+                            <span>Personal Information</span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Full Name</span>
+                                <span class="info-value">@row.FirstName @row.LastName</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Email</span>
+                                <span class="info-value">@row.Email</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Phone</span>
+                                <span class="info-value">@row.Phone</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">SSN</span>
+                                <span class="info-value">@row.SSN</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">License Number</span>
+                                <span class="info-value">@row.LicenseNumber</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">License Expiry</span>
+                                <span class="info-value">@row.LicenseExpiry?.ToString("yyyy-MM-dd")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address Info -->
+                    <div class="info-section">
+                        <div class="section-title">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Address & Residence</span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Address</span>
+                                <span class="info-value">@row.Address</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">City</span>
+                                <span class="info-value">@row.City</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">State</span>
+                                <span class="info-value">@row.State</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">ZIP Code</span>
+                                <span class="info-value">@row.ZipCode</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Monthly Rent</span>
+                                <span class="info-value">@row.MonthlyRent</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Rent Payee</span>
+                                <span class="info-value">@row.RentPayee</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Info -->
+                    <div class="info-section">
+                        <div class="section-title">
+                            <i class="fas fa-dollar-sign"></i>
+                            <span>Financial Information</span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Additional Income</span>
+                                <span class="info-value info-value-highlight">@row.AdditionalIncomeAmount?.ToString("C")</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Income Source</span>
+                                <span class="info-value">@row.IncomeSource</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Mother's Maiden Name</span>
+                                <span class="info-value">@row.MothersMaidenName</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submission Info -->
+                    <div class="info-section">
+                        <div class="section-title">
+                            <i class="fas fa-clock"></i>
+                            <span>Submission Details</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Submitted At</span>
+                            <span class="info-value">@row.CreatedAt?.ToString("dd-MMM-yyyy hh:mm tt")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            count++;
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-file-invoice"></i>
+            <h3>No Applications Found</h3>
+            <p>Credit applications will appear here when submitted</p>
+        </div>
+    }
+</div>

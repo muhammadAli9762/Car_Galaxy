@@ -1,0 +1,461 @@
+﻿@model List<Car_web.Models.Request>
+@{
+    Layout = "_Dashboard";
+}
+
+<style>
+    .tradein-container {
+        padding: 30px 20px;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border-radius: 20px;
+        padding: 35px 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(13, 110, 253, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+    .page-header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .page-title-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .page-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+    .page-title {
+        color: white;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 0.5px;
+    }
+
+    .page-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .stat-badge {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .stat-badge i {
+            font-size: 18px;
+        }
+
+    .alert-custom {
+        border-radius: 14px;
+        border: none;
+        padding: 16px 20px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        animation: slideDown 0.4s ease;
+        background: #d4edda;
+        color: #155724;
+        border-left: 4px solid #28a745;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .alert-custom i {
+        font-size: 20px;
+        margin-right: 12px;
+    }
+
+    .table-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .modern-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .modern-table thead th {
+            background: #f8f9fa;
+            color: #2d3748;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 18px 15px;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modern-table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+            .modern-table tbody tr:hover {
+                background: #f8f9fa;
+                transform: scale(1.005);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            }
+
+        .modern-table tbody td {
+            padding: 18px 15px;
+            color: #4a5568;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+    .serial-badge {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        display: inline-block;
+    }
+
+    .vehicle-info {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .contact-methods {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .contact-badge {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-block;
+        width: fit-content;
+    }
+
+    .badge-call {
+        background: #e6f3ff;
+        color: #0066cc;
+    }
+
+    .badge-sms {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-email {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .consent-icon {
+        font-size: 18px;
+    }
+
+    .consent-yes {
+        color: #28a745;
+    }
+
+    .consent-no {
+        color: #dc3545;
+    }
+
+    .btn-delete-modern {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-delete-modern:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-delete-modern i {
+            font-size: 14px;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            color: #718096;
+            font-size: 15px;
+        }
+
+    /* Responsive */
+    @@media (max-width: 992px) {
+        .page-header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .tradein-container {
+            padding: 20px 10px;
+        }
+
+        .page-header {
+            padding: 25px 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+        }
+
+        .modern-table {
+            font-size: 12px;
+        }
+
+            .modern-table thead th,
+            .modern-table tbody td {
+                padding: 12px 8px;
+            }
+    }
+
+    @@media (max-width: 576px) {
+        .page-icon {
+            width: 50px;
+            height: 50px;
+        }
+
+            .page-icon i {
+                font-size: 24px;
+            }
+
+        .page-title {
+            font-size: 22px;
+        }
+
+        .stat-badge {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+    }
+</style>
+
+<div class="tradein-container">
+    <div class="page-header">
+        <div class="page-header-content">
+            <div class="page-title-section">
+                <div class="page-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div>
+                    <h2 class="page-title">Trade-In Submissions</h2>
+                    <p class="page-subtitle">Manage customer trade-in requests and valuations</p>
+                </div>
+            </div>
+            @if (Model != null && Model.Any())
+            {
+                <div class="stat-badge">
+                    <i class="fas fa-car"></i>
+                    <span>@Model.Count Submissions</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-custom">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    <div class="table-card">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Vehicle</th>
+                            <th>Mileage</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Zip Code</th>
+                            <th>Contact Via</th>
+                            <th>Consent</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int i = 1;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="serial-badge">#@i</span>
+                                </td>
+                                <td>
+                                    <span class="vehicle-info">@item.VehicleInfo</span>
+                                </td>
+                                <td>@item.Mileage km</td>
+                                <td><strong>@item.FirstName @item.LastName</strong></td>
+                                <td>@item.Email</td>
+                                <td>@item.Phone</td>
+                                <td>@item.ZipCode</td>
+                                <td>
+                                    <div class="contact-methods">
+                                        @if (item.ContactCall)
+                                        {
+                                            <span class="contact-badge badge-call">
+                                                <i class="fas fa-phone"></i> Call
+                                            </span>
+                                        }
+                                        @if (item.ContactSMS)
+                                        {
+                                            <span class="contact-badge badge-sms">
+                                                <i class="fas fa-sms"></i> SMS
+                                            </span>
+                                        }
+                                        @if (item.ContactEmail)
+                                        {
+                                            <span class="contact-badge badge-email">
+                                                <i class="fas fa-envelope"></i> Email
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="consent-icon @(item.Consent ? "consent-yes" : "consent-no")">
+                                        @if (item.Consent)
+                                        {
+                                            <i class="fas fa-check-circle"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-times-circle"></i>
+                                        }
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-action="DeleteTradeIn" method="post" onsubmit="return confirm('Are you sure you want to delete this trade-in request?');" style="margin: 0;">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn-delete-modern">
+                                            <i class="fas fa-trash-alt"></i>
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-car-side"></i>
+                <h3>No Trade-In Requests</h3>
+                <p>Customer trade-in submissions will appear here</p>
+            </div>
+        }
+    </div>
+</div>

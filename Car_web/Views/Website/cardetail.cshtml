@@ -1,0 +1,984 @@
+﻿@{
+    Layout = "_Layout";
+}
+@model Car
+
+@{
+   var images = Model.ImagePath.Split(',');
+}
+
+<style>
+    /* Premium Carousel Styling */
+    .premium-carousel-wrapper {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        background: #000;
+    }
+
+    .carousel-image-wrapper {
+        position: relative;
+        height: 550px;
+        overflow: hidden;
+    }
+
+    .carousel-image {
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+
+    .carousel-image:hover {
+        transform: scale(1.08);
+    }
+
+    .carousel-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.7));
+        opacity: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+    }
+
+    .carousel-image-wrapper:hover .carousel-overlay {
+        opacity: 1;
+    }
+
+    .overlay-text {
+        color: #fff;
+        font-size: 1.3rem;
+        font-weight: 600;
+        background: rgba(10, 10, 10, 0.9);
+        padding: 12px 28px;
+        border-radius: 50px;
+        letter-spacing: 0.5px;
+    }
+
+    .custom-arrow {
+       background: rgba(10, 10, 10, 0.9);
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+
+    .carousel-control-prev:hover .custom-arrow,
+    .carousel-control-next:hover .custom-arrow {
+        background-color: black;
+        transform: scale(1.1);
+    }
+
+    .carousel-indicators li {
+        background-color: rgba(255, 255, 255, 0.5);
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin: 0 5px;
+        transition: all 0.3s;
+    }
+
+    .carousel-indicators .active {
+        width: 30px;
+        border-radius: 5px;
+    }
+
+    /* Hero Section - Car Title & Price */
+    .car-hero-section {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        padding: 40px;
+        border-radius: 20px;
+        color: white;
+        box-shadow: 0 8px 30px rgba(0, 123, 255, 0.3);
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .car-hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+
+    .car-hero-title {
+        font-size: 36px;
+        font-weight: 800;
+        margin-bottom: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .car-hero-subtitle {
+        font-size: 18px;
+        opacity: 0.95;
+        margin-bottom: 15px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .car-hero-price {
+        font-size: 48px;
+        font-weight: 900;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Success Alert */
+    .alert-premium {
+        border: none;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    /* Spec Cards */
+    .spec-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid transparent;
+        height: 100%;
+    }
+
+    .spec-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 123, 255, 0.2);
+        border-color: #007bff;
+    }
+
+    .spec-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        transition: transform 0.3s;
+    }
+
+    .spec-card:hover .spec-icon {
+        transform: rotate(5deg) scale(1.1);
+    }
+
+    .spec-icon i {
+        font-size: 26px;
+        color: white;
+    }
+
+    .spec-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .spec-value {
+        font-size: 15px;
+        color: #718096;
+        font-weight: 600;
+    }
+
+    /* Description Card */
+    .description-card {
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        border-left: 5px solid #007bff;
+    }
+
+    .description-card h4 {
+        color: #1a202c;
+        font-weight: 800;
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .description-card p {
+        color: #4a5568;
+        font-size: 16px;
+        line-height: 1.8;
+    }
+
+    /* Finance Calculator */
+    .finance-calculator {
+        background: white;
+        border-radius: 25px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        border: 3px solid #e2e8f0;
+    }
+
+    .finance-header {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .finance-header h4 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #007bff;
+        margin-bottom: 10px;
+    }
+
+    .credit-score-group .btn {
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .credit-score-group .btn.active {
+        background: #007bff;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .form-control-custom {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 18px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .form-control-custom:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+    }
+
+    .payment-display {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-top: 25px;
+    }
+
+    .payment-display h5 {
+        font-size: 42px;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    /* Sidebar */
+    .sidebar-sticky {
+        position: sticky;
+        top: 100px;
+        z-index: 100;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        margin-bottom: 25px;
+        border: 2px solid #f7fafc;
+    }
+
+    .action-card h5 {
+        font-size: 20px;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 25px;
+    }
+
+    .btn-action {
+        border-radius: 15px;
+        padding: 15px;
+        font-size: 15px;
+        font-weight: 700;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+    }
+
+    .dealership-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+
+    .dealership-card h5 {
+        font-size: 22px;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 25px;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 12px;
+        background: white;
+        border-radius: 12px;
+    }
+
+    .contact-item i {
+        font-size: 22px;
+        margin-right: 15px;
+    }
+
+    /* Modal Styling */
+    .modal-content {
+        border-radius: 25px;
+        border: none;
+    }
+
+    .modal-header {
+        border-radius: 25px 25px 0 0;
+        padding: 25px 30px;
+    }
+
+    .modal-body {
+        padding: 30px 40px;
+    }
+
+    .section-header {
+        margin-bottom: 35px;
+    }
+
+    .section-header h4 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1a202c;
+        display: flex;
+        align-items: center;
+    }
+
+    .section-header h4 i {
+        margin-right: 15px;
+        color: #007bff;
+    }
+
+    @@media (max-width: 991px) {
+        .sidebar-sticky {
+            position: relative;
+            top: 0;
+        }
+    }
+</style>
+
+<section class="ftco-section ftco-car-details bg-light py-5" style="padding-top: 100px;">
+    <div class="container">
+
+        <!-- Premium Image Carousel -->
+        @if (images.Length > 0)
+        {
+            <div class="row justify-content-center mb-5">
+                <div class="col-lg-10">
+                    <div id="carImageCarousel" class="carousel slide carousel-fade premium-carousel-wrapper" data-ride="carousel">
+                        
+                        <ol class="carousel-indicators">
+                            @for (int i = 0; i < images.Length; i++)
+                            {
+                                <li data-target="#carImageCarousel" data-slide-to="@i" class="@(i == 0 ? "active" : "")"></li>
+                            }
+                        </ol>
+
+                        <div class="carousel-inner">
+                            @for (int i = 0; i < images.Length; i++)
+                            {
+                                var imagePath = images[i].Trim();
+                                <div class="carousel-item @(i == 0 ? "active" : "")">
+                                    <div class="carousel-image-wrapper">
+                                        <img src="@Url.Content("~/uploads/" + imagePath)" 
+                                             class="d-block w-100 carousel-image" 
+                                             alt="Car Image" />
+                                        <div class="carousel-overlay">
+                                            <span class="overlay-text">
+                                                <i class="fas fa-search-plus mr-2"></i>View Full Size
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <a class="carousel-control-prev" href="#carImageCarousel" role="button" data-slide="prev">
+                            <span class="custom-arrow">
+                                <i class="fas fa-chevron-left text-white"></i>
+                            </span>
+                        </a>
+                        <a class="carousel-control-next" href="#carImageCarousel" role="button" data-slide="next">
+                            <span class="custom-arrow">
+                                <i class="fas fa-chevron-right text-white"></i>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Hero Section - Car Title & Price -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="car-hero-section text-center">
+                    <h1 class="car-hero-title">@Model.Brand @Model.Model</h1>
+                    <p class="car-hero-subtitle">@Model.Year • Stock #@Model.Stock_id</p>
+                    <h2 class="car-hero-price">$@String.Format("{0:N0}", Model.Price)</h2>
+                </div>
+            </div>
+        </div>
+        
+        @if (TempData["TestDriveMessage"] != null)
+        {
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-10">
+                    <div class="alert alert-success alert-premium text-center">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        @TempData["TestDriveMessage"]
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Specs + Description + Finance -->
+            <div class="col-lg-8">
+                
+                <!-- Vehicle Specifications -->
+                <div class="section-header">
+                    <h4>
+                        <i class="fas fa-car"></i>
+                        Vehicle Specifications
+                    </h4>
+                </div>
+
+                <div class="row mb-5">
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <h6 class="spec-title">Mileage</h6>
+                            <span class="spec-value">@Model.Mileage Mi</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <h6 class="spec-title">Year</h6>
+                            <span class="spec-value">@Model.Year</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-gas-pump"></i>
+                            </div>
+                            <h6 class="spec-title">Fuel Type</h6>
+                            <span class="spec-value">@Model.FuelType</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h6 class="spec-title">Transmission</h6>
+                            <span class="spec-value">@Model.Transmission</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <h6 class="spec-title">Brand</h6>
+                            <span class="spec-value">@Model.Brand</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-car-side"></i>
+                            </div>
+                            <h6 class="spec-title">Model</h6>
+                            <span class="spec-value">@Model.Model</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h6 class="spec-title">Seats</h6>
+                            <span class="spec-value">@Model.Seats</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-barcode"></i>
+                            </div>
+                            <h6 class="spec-title">Stock ID</h6>
+                            <span class="spec-value">@Model.Stock_id</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h6 class="spec-title">Engine</h6>
+                            <span class="spec-value">@Model.Engine</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-chair"></i>
+                            </div>
+                            <h6 class="spec-title">Interior</h6>
+                            <span class="spec-value">@Model.Interior_Color</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-paint-roller"></i>
+                            </div>
+                            <h6 class="spec-title">Exterior</h6>
+                            <span class="spec-value">@Model.Exteriro_Color</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="spec-card text-center">
+                            <div class="spec-icon">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <h6 class="spec-title">Trim</h6>
+                            <span class="spec-value">@Model.Trim</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="description-card mb-5">
+                    <h4>
+                        <i class="fas fa-file-alt"></i> Description
+                    </h4>
+                    <p>@Model.Description</p>
+                </div>
+
+                <!-- Finance Calculator -->
+                <div class="finance-calculator">
+                    <div class="finance-header">
+                        <h4>
+                            <i class="fas fa-calculator mr-2"></i>
+                            Personalize Your Financing
+                        </h4>
+                        <p class="text-muted mb-0">Calculate your monthly payment</p>
+                    </div>
+
+                    <!-- Credit Score -->
+                    <div class="mb-4">
+                        <label class="d-block font-weight-bold mb-3">Estimated Credit Score</label>
+                        <div class="btn-group btn-group-toggle credit-score-group w-100" data-toggle="buttons">
+                            <label class="btn btn-outline-primary flex-fill px-3 py-3">
+                                <input type="radio" name="creditScore" value="640"> ≤ 640
+                            </label>
+                            <label class="btn btn-outline-primary flex-fill px-3 py-3">
+                                <input type="radio" name="creditScore" value="699"> 641-699
+                            </label>
+                            <label class="btn btn-outline-primary flex-fill px-3 py-3 active">
+                                <input type="radio" name="creditScore" value="749" checked> 700-749
+                            </label>
+                            <label class="btn btn-outline-primary flex-fill px-3 py-3">
+                                <input type="radio" name="creditScore" value="850"> 750-850
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Payment -->
+                    <div class="form-group mb-4">
+                        <label class="font-weight-bold">Monthly Payment Estimate</label>
+                        <input type="range" class="form-control-range mb-3" min="50" max="2000" id="monthlySlider" value="104" oninput="updateMonthly(this.value)">
+                        <input type="number" class="form-control form-control-custom" id="monthlyInput" value="104" />
+                    </div>
+
+                    <!-- Down Payment -->
+                    <div class="form-group mb-4">
+                        <label class="font-weight-bold">Down Payment</label>
+                        <input type="range" class="form-control-range mb-3" min="0" max="5000" id="downSlider" value="1000" oninput="updateDown(this.value)">
+                        <input type="number" class="form-control form-control-custom" id="downInput" value="1000" />
+                    </div>
+
+                    <!-- Trade-In -->
+                    <div class="form-group mb-4">
+                        <label class="font-weight-bold">Trade-In Value</label>
+                        <input type="number" class="form-control form-control-custom" id="tradeInValue" value="0" />
+                    </div>
+
+                    <!-- Term Length -->
+                    <div class="mb-4">
+                        <label class="d-block font-weight-bold mb-3">Term Length (Months)</label>
+                        <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
+                            <label class="btn btn-outline-secondary flex-fill px-4 py-3">
+                                <input type="radio" name="termLength" value="48"> 48
+                            </label>
+                            <label class="btn btn-outline-secondary flex-fill px-4 py-3 active">
+                                <input type="radio" name="termLength" value="60" checked> 60
+                            </label>
+                            <label class="btn btn-outline-secondary flex-fill px-4 py-3">
+                                <input type="radio" name="termLength" value="72"> 72
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Payment Summary -->
+                    <div class="payment-display text-center">
+                        <h5 id="paymentDisplay">$104/mo</h5>
+                        <p class="mb-0" id="paymentDetails">11.67% APR • 60 Months • $1000 Down</p>
+                    </div>
+
+                    <!-- Apply Button -->
+                    <div class="text-center mt-4">
+                        <a href="@Url.Action("Finance", "Website", new {
+                            stockId = Model.Stock_id,
+                            brand = Model.Brand,
+                            model = Model.Model,
+                            year = Model.Year,
+                            price = Model.Price,
+                            vin = Model.Vin
+                        })" 
+                           class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow">
+                            <i class="fas fa-paper-plane mr-2"></i> Apply for Financing
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="sidebar-sticky">
+                    
+                    <!-- Quick Actions -->
+                    <div class="action-card">
+                        <h5>
+                            <i class="fas fa-tools text-primary mr-2"></i>
+                            Quick Actions
+                        </h5>
+
+                        <a href="@Url.Action("Finance", "Website", new { 
+                            stockId = Model.Stock_id, 
+                            brand = Model.Brand, 
+                            model = Model.Model, 
+                            year = Model.Year, 
+                            price = Model.Price, 
+                            vin = Model.Vin 
+                        })"
+                           class="btn btn-primary btn-block btn-action mb-3">
+                            <i class="fas fa-file-signature mr-2"></i> Get Pre-Approved
+                        </a>
+
+                        <a href="#" class="btn btn-outline-primary btn-block btn-action mb-3"
+                           data-toggle="modal" data-target="#testDriveModal">
+                            <i class="fas fa-calendar-check mr-2"></i> Schedule Test Drive
+                        </a>
+                        
+                        <a href="#" class="btn btn-outline-secondary btn-block btn-action"
+                           data-toggle="modal" data-target="#tradeInModal">
+                            <i class="fas fa-exchange-alt mr-2"></i> Value Your Trade-In
+                        </a>
+                    </div>
+
+                    <!-- Dealership Info -->
+                    <div class="dealership-card">
+                        <h5>
+                            <i class="fas fa-building text-primary mr-2"></i>
+                            Fox Valley Reliable
+                        </h5>
+
+                        <div class="contact-item">
+                            <i class="fas fa-phone-alt text-primary"></i>
+                            <a href="tel:8157796638" class="text-dark font-weight-bold" style="font-size: 18px;">
+                                (815)-779-6638
+                            </a>
+                        </div>
+
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt text-danger"></i>
+                            <span class="text-dark" style="font-size: 15px;">
+                                15523 Weber Rd, Unit 106<br />
+                                Lockport, Illinois 60446
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Test Drive Modal -->
+<div class="modal fade" id="testDriveModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title font-weight-bold">
+                    <i class="fas fa-car-side mr-2 text-warning"></i>Schedule a Test Drive 
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <form method="post" asp-action="SubmitRequest" asp-controller="Website" id="testDriveForm">
+                <div class="modal-body">
+                    <input type="hidden" name="StockNumber" value="@Model.Stock_id" />
+                    <input type="hidden" name="CarName" value="@Model.Brand @Model.Model" />
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label class="font-weight-semibold">Full Name</label>
+                            <input type="text" name="FullName" class="form-control form-control-lg" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="font-weight-semibold">Email</label>
+                            <input type="email" name="Email" class="form-control form-control-lg" placeholder="example@email.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label class="font-weight-semibold">Phone Number</label>
+                            <input type="tel" name="PhoneNumber" class="form-control form-control-lg" placeholder="+1 123 456 7890" required>
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label class="font-weight-semibold">Preferred Date</label>
+                            <input type="date" name="PreferredDate" class="form-control form-control-lg" required>
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label class="font-weight-semibold">Preferred Time</label>
+                            <input type="time" name="PreferredTime" class="form-control form-control-lg" required>
+                        </div>
+                    </div>
+
+                    <div id="successMsg" class="alert alert-success d-none mt-3"></div>
+                </div>
+
+                <div class="modal-footer bg-light">
+                    <button type="submit" class="btn btn-warning btn-lg font-weight-bold px-4">
+                        <i class="fas fa-paper-plane mr-2"></i>Submit Request
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-lg" data-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Trade-In Modal -->
+<div class="modal fade" id="tradeInModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title font-weight-bold">
+                    <i class="fas fa-exchange-alt mr-2 text-warning"></i>Trade-In Request
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <form asp-action="SubmitTradeIn" asp-controller="Website" method="post" onsubmit="return validateTradeInForm();">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="font-weight-semibold">Vehicle Info</label>
+                        <input type="text" class="form-control form-control-lg" id="vehicleInfo" name="VehicleInfo" placeholder="Year, Make, Model, Trim" required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-semibold">Mileage</label>
+                        <input type="number" class="form-control form-control-lg" id="mileage" name="Mileage" min="0" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label class="font-weight-semibold">First Name</label>
+                            <input type="text" class="form-control form-control-lg" id="firstName" name="FirstName" pattern="^[A-Za-z\s]+$" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label class="font-weight-semibold">Last Name</label>
+                            <input type="text" class="form-control form-control-lg" id="lastName" name="LastName" pattern="^[A-Za-z\s]+$" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-semibold">Email</label>
+                        <input type="email" class="form-control form-control-lg" id="email" name="Email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-semibold">Phone Number</label>
+                        <input type="tel" class="form-control form-control-lg" id="phone" name="Phone"
+                               pattern="^(\+?1\s?)?(\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}$"
+                               placeholder="e.g. +1 312-555-1234 or 312-555-1234" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-semibold">ZIP Code</label>
+                        <input type="text" class="form-control form-control-lg" id="zipCode" name="ZipCode"
+                               placeholder="e.g. 60616" required>
+                    </div>
+
+                    <label class="font-weight-semibold">Preferred Contact Method:</label>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="contactCall" name="ContactCall">
+                        <label class="form-check-label" for="contactCall">Call</label>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="contactSMS" name="ContactSMS">
+                        <label class="form-check-label" for="contactSMS">SMS</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input type="checkbox" class="form-check-input" id="contactEmail" name="ContactEmail">
+                        <label class="form-check-label" for="contactEmail">Email</label>
+                    </div>
+                    <div class="text-danger" id="contactError"></div>
+
+                    <div class="form-check mt-3">
+                        <input type="checkbox" class="form-check-input" id="consent" name="Consent" required>
+                        <label class="form-check-label" for="consent">I agree to the terms and conditions</label>
+                    </div>
+
+                    <div id="tradeSuccessMsg" class="alert alert-success d-none mt-3"></div>
+                </div>
+
+                <div class="modal-footer bg-light">
+                    <button type="submit" class="btn btn-warning btn-lg font-weight-bold px-4">
+                        <i class="fas fa-paper-plane mr-2"></i>Submit Request
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-lg" data-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+@section Scripts {
+    <script>
+        // Image Lightbox
+        document.querySelectorAll('.carousel-image').forEach(img => {
+            img.addEventListener('click', () => {
+                const src = img.getAttribute('src');
+                const lightbox = document.createElement('div');
+                lightbox.style.position = 'fixed';
+                lightbox.style.top = 0;
+                lightbox.style.left = 0;
+                lightbox.style.width = '100%';
+                lightbox.style.height = '100%';
+                lightbox.style.background = 'rgba(0,0,0,0.95)';
+                lightbox.style.display = 'flex';
+                lightbox.style.alignItems = 'center';
+                lightbox.style.justifyContent = 'center';
+                lightbox.style.zIndex = 9999;
+                lightbox.innerHTML = `<img src="${src}" style="max-width:90%; max-height:90%; border-radius:15px; box-shadow:0 0 50px rgba(0,123,255,0.5);" />`;
+                document.body.appendChild(lightbox);
+                lightbox.addEventListener('click', () => lightbox.remove());
+            });
+        });
+
+        // Finance Calculator
+        $(document).ready(function () {
+            $('#monthlyInput').on('input', function () {
+                $('#monthlySlider').val(this.value);
+                updateSummary();
+            });
+
+            $('#downInput').on('input', function () {
+                $('#downSlider').val(this.value);
+                updateSummary();
+            });
+
+            $('input[name="termLength"]').on('change', function () {
+                updateSummary();
+            });
+
+            updateSummary();
+        });
+
+        function updateMonthly(val) {
+            $('#monthlyInput').val(val);
+            updateSummary();
+        }
+
+        function updateDown(val) {
+            $('#downInput').val(val);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const monthly = $('#monthlyInput').val();
+            const down = $('#downInput').val();
+            const term = $('input[name="termLength"]:checked').val();
+
+            $('#paymentDisplay').text(`${monthly}/mo`);
+            $('#paymentDetails').text(`11.67% APR • ${term} Months • ${down} Down`);
+        }
+
+        // Trade-In Form Validation
+        function validateTradeInForm() {
+            const contactMethods = document.querySelectorAll('input[name="ContactCall"]:checked, input[name="ContactSMS"]:checked, input[name="ContactEmail"]:checked');
+            const error = document.getElementById('contactError');
+
+            if (contactMethods.length === 0) {
+                error.textContent = "Please select at least one preferred contact method.";
+                return false;
+            }
+
+            error.textContent = "";
+            return true;
+        }
+    </script>
+}

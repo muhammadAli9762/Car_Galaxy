@@ -1,0 +1,593 @@
+﻿@model IEnumerable<Car_web.Models.contact_us>
+
+@{
+    ViewData["Title"] = "Contact Inquiries";
+    Layout = "_Dashboard";
+}
+
+<style>
+    .inquiries-container {
+        padding: 30px 20px;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border-radius: 20px;
+        padding: 35px 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(13, 110, 253, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+    .page-header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .page-title-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .page-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+    .page-title {
+        color: white;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 0.5px;
+    }
+
+    .page-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .stats-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .stat-badge {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .stat-badge i {
+            font-size: 16px;
+        }
+
+    .search-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .search-wrapper {
+        position: relative;
+        max-width: 500px;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+        font-size: 16px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 14px 18px 14px 48px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background: #f7fafc;
+    }
+
+        .search-input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+            background: white;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #cbd5e0;
+        }
+
+    .table-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .modern-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .modern-table thead th {
+            background: #f8f9fa;
+            color: #2d3748;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 18px 15px;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modern-table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+            .modern-table tbody tr:hover {
+                background: #f8f9fa;
+                transform: scale(1.005);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            }
+
+        .modern-table tbody td {
+            padding: 18px 15px;
+            color: #4a5568;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+    .badge-status {
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .badge-unread {
+        background: #e6f3ff;
+        color: #0d6efd;
+    }
+
+    .badge-read {
+        background: #e2e8f0;
+        color: #718096;
+    }
+
+    .btn-view-message {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-view-message:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(13, 110, 253, 0.4);
+            color: white;
+        }
+
+    .btn-mark-read {
+        background: #ffc107;
+        color: #000;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+
+        .btn-mark-read:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+            color: #000;
+            text-decoration: none;
+        }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .date-text {
+        color: #718096;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    /* Modal Styles */
+    .modal-content {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        padding: 25px 30px;
+        border: none;
+    }
+
+    .modal-title {
+        font-weight: 700;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .modal-title i {
+            font-size: 22px;
+        }
+
+    .modal-header .close {
+        color: white;
+        opacity: 0.9;
+        font-size: 28px;
+        text-shadow: none;
+    }
+
+        .modal-header .close:hover {
+            opacity: 1;
+        }
+
+    .modal-body {
+        padding: 30px;
+        font-size: 15px;
+        line-height: 1.7;
+        color: #4a5568;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #718096;
+        }
+
+    /* Responsive */
+    @@media (max-width: 992px) {
+        .page-header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .stats-badges {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .inquiries-container {
+            padding: 20px 10px;
+        }
+
+        .page-header {
+            padding: 25px 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+        }
+
+        .search-wrapper {
+            max-width: 100%;
+        }
+
+        .modern-table {
+            font-size: 12px;
+        }
+
+            .modern-table thead th,
+            .modern-table tbody td {
+                padding: 12px 8px;
+            }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-view-message,
+        .btn-mark-read,
+        .btn-delete {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .page-icon {
+            width: 50px;
+            height: 50px;
+        }
+
+            .page-icon i {
+                font-size: 24px;
+            }
+
+        .page-title {
+            font-size: 22px;
+        }
+
+        .stat-badge {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+    }
+</style>
+
+<div class="inquiries-container">
+    <div class="page-header">
+        <div class="page-header-content">
+            <div class="page-title-section">
+                <div class="page-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div>
+                    <h2 class="page-title">Contact Inquiries</h2>
+                    <p class="page-subtitle">Manage customer messages and inquiries</p>
+                </div>
+            </div>
+            <div class="stats-badges">
+                <div class="stat-badge">
+                    <i class="fas fa-envelope"></i>
+                    <span>@Model.Count() Total</span>
+                </div>
+                <div class="stat-badge">
+                    <i class="fas fa-envelope-open"></i>
+                    <span>@Model.Count(x => !x.IsRead) Unread</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-card">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email, or phone..." />
+        </div>
+    </div>
+
+    <div class="table-card">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="modern-table" id="contactTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Message</th>
+                            <th>Reply Method</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><strong>@item.Name</strong></td>
+                                <td>@item.Email</td>
+                                <td>@item.Phone</td>
+                                <td>
+                                    <button class="btn-view-message" data-toggle="modal" data-target="#msgModal-@item.Id">
+                                        <i class="fas fa-eye"></i>
+                                        View
+                                    </button>
+
+                                    <!-- Modal -->
+                                    <div class="modal fade" id="msgModal-@item.Id" tabindex="-1" role="dialog" aria-labelledby="msgLabel-@item.Id" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-scrollable" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="msgLabel-@item.Id">
+                                                        <i class="fas fa-envelope-open-text"></i>
+                                                        Message from @item.Name
+                                                    </h5>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>@item.Message</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@item.PreferredReplyMethods</td>
+                                <td>
+                                    <span class="date-text">
+                                        @item.SubmittedAt.ToString("dd MMM yyyy")
+                                        <br />
+                                        @item.SubmittedAt.ToString("hh:mm tt")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.IsRead)
+                                    {
+                                        <span class="badge-status badge-read">
+                                            <i class="fas fa-check-circle"></i>
+                                            Read
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-unread">
+                                            <i class="fas fa-circle"></i>
+                                            Unread
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a asp-action="ToggleRead" asp-route-id="@item.Id" class="btn-mark-read">
+                                            <i class="fas fa-@(item.IsRead ? "envelope" : "envelope-open")"></i>
+                                            @(item.IsRead ? "Mark Unread" : "Mark Read")
+                                        </a>
+                                        <a asp-action="DeleteInquiry" asp-route-id="@item.Id" class="btn-delete" onclick="return confirm('Are you sure you want to delete this message?');">
+                                            <i class="fas fa-trash-alt"></i>
+                                            Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No Inquiries Yet</h3>
+                <p>Customer inquiries will appear here</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const tableRows = document.querySelectorAll('#contactTable tbody tr');
+
+            searchInput.addEventListener('keyup', function() {
+                const filter = this.value.toLowerCase();
+
+                tableRows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(filter) ? '' : 'none';
+                });
+            });
+
+            // Add animation to newly opened modals
+            $('.modal').on('shown.bs.modal', function() {
+                $(this).find('.modal-content').addClass('animate__animated animate__fadeInDown animate__faster');
+            });
+        });
+    </script>
+}

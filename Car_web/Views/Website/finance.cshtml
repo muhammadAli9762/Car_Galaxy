@@ -1,0 +1,971 @@
+﻿@{
+    ViewData["Title"] = "Credit Application";
+    Layout = "_Layout";
+}
+
+<!-- SEO Meta -->
+<meta name="description" content="Apply for vehicle financing at Fox Valley Luxury Cars. Fast approval process and flexible payment options available.">
+<meta name="keywords" content="car finance, credit application, pre-approval, luxury cars, chicago dealership">
+<meta name="author" content="Fox Valley Luxury Cars">
+
+<!-- ✅ CRITICAL: Add SweetAlert2 if not in _Layout -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    /* Modern Enhanced Styling */
+    .hero-banner {
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+    }
+
+    .is-invalid {
+        border: 2px solid #dc3545 !important;
+        background-color: #ffe6e6 !important;
+        animation: shake 0.3s;
+    }
+
+    @@keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    /* Enhanced Card Styling */
+    .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 123, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 15px 40px rgba(0, 123, 255, 0.15);
+        transform: translateY(-5px);
+    }
+
+    /* Form Group Enhancements */
+    .form-control, select.form-control {
+        border-radius: 8px;
+        border: 2px solid #e3e6f0;
+        padding: 12px 15px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, select.form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        transform: translateY(-2px);
+    }
+
+    /* Section Headers */
+    h5.text-center {
+        color: #007bff;
+        font-weight: 700;
+        margin-bottom: 25px;
+        position: relative;
+        padding-bottom: 15px;
+    }
+
+    h5.text-center::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(45deg, #007bff, #0056d2);
+        border-radius: 2px;
+    }
+
+    /* Radio Buttons Enhancement */
+    .form-check-input {
+        width: 20px;
+        height: 20px;
+        margin-top: 0;
+        cursor: pointer;
+    }
+
+    .form-check {
+        padding: 15px 25px;
+        border: 2px solid #e3e6f0;
+        border-radius: 10px;
+        margin: 0 10px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .form-check:hover {
+        border-color: #007bff;
+        background: #f8f9ff;
+        transform: translateY(-2px);
+    }
+
+    .form-check-input:checked + label {
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    /* Button Styling */
+    .btn {
+        border-radius: 8px;
+        padding: 12px 30px;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #007bff, #0056d2);
+        box-shadow: 0 4px 15px rgba(0, 91, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #3399ff, #007bff);
+        box-shadow: 0 6px 20px rgba(0, 91, 234, 0.7);
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: linear-gradient(45deg, #28a745, #1e7e34);
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn-success:hover {
+        background: linear-gradient(45deg, #34ce57, #28a745);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.7);
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(45deg, #6c757d, #545b62);
+    }
+
+    .btn-secondary:hover {
+        background: linear-gradient(45deg, #868e96, #6c757d);
+        transform: translateY(-2px);
+    }
+
+    /* Progress Steps Indicator */
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 40px;
+        padding: 30px 0;
+    }
+
+    .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        flex: 1;
+        max-width: 150px;
+    }
+
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #e3e6f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #6c757d;
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 2;
+    }
+
+    .step-item.active .step-circle {
+        background: linear-gradient(45deg, #007bff, #0056d2);
+        color: white;
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+    }
+
+    .step-item.completed .step-circle {
+        background: linear-gradient(45deg, #28a745, #1e7e34);
+        color: white;
+    }
+
+    .step-label {
+        margin-top: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .step-item.active .step-label {
+        color: #007bff;
+    }
+
+    .step-line {
+        position: absolute;
+        top: 25px;
+        left: 50%;
+        width: 100%;
+        height: 3px;
+        background: #e3e6f0;
+        z-index: 1;
+    }
+
+    .step-item.completed .step-line {
+        background: linear-gradient(90deg, #28a745, #1e7e34);
+    }
+
+    .step-item:last-child .step-line {
+        display: none;
+    }
+
+    /* Sidebar Enhancement */
+    .sidebar-card {
+        border-radius: 15px;
+        border-left: 5px solid #007bff;
+        background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    }
+
+    /* Input Labels */
+    label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    /* Select Dropdown Styling */
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23007bff' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        padding-right: 40px;
+    }
+
+    /* Animated Fade In */
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+        animation: fadeIn 0.5s ease;
+    }
+
+    /* Hero Button Pulse Animation */
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .hero-btn {
+        animation: pulse 2s infinite;
+    }
+</style>
+
+<!-- Hero Banner -->
+<section class="hero-wrap hero-wrap-2 js-fullheight bg-dark text-white text-center py-5" style="background-image: url('../images/bg_3.jpg'); min-height: 450px; height: 450px; max-height: 560px;" data-stellar-background-ratio="0.5">
+    <div style="position: absolute; top: 0; bottom: 0; right: 0; left: 0; background: rgba(0,0,0,0.6); z-index: 1;"></div>
+    <div class="container d-flex flex-column justify-content-center align-items-center" style="height: 100%; position: relative; z-index: 2;">
+        <h1 class="text-white display-4 font-weight-bold animated fadeInDown" style="animation-duration: 1s;">
+            Get Pre-Approved Instantly
+        </h1>
+        <p class="lead mt-3 animated fadeInDown" style="animation-duration: 1s;">
+            Start your credit application today and drive your dream car tomorrow.
+        </p>
+        <div class="form-group mt-4">
+            <div class="text-center">
+                <a href="#step1" class="btn hero-btn animated fadeInDown" style="animation-duration: 1s; display: inline-block; width: 280px; background: linear-gradient(45deg, #007bff, #0056d2); color: white; border: none; padding: 14px 0; font-size: 17px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0, 91, 234, 0.4);" onmouseover="this.style.background='linear-gradient(45deg, #3399ff, #007bff)'; this.style.boxShadow='0 6px 20px rgba(0, 91, 234, 0.7)';" onmouseout="this.style.background='linear-gradient(45deg, #007bff, #0056d2)'; this.style.boxShadow='0 4px 15px rgba(0, 91, 234, 0.4)';">
+                    <i class="fas fa-rocket mr-2"></i> Start Application
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5 mt-5">
+    <div class="row">
+        <!-- Left Form -->
+        <div class="col-lg-8">
+            <!-- Progress Indicator -->
+            <div class="step-indicator">
+                <div class="step-item active" id="indicator1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Vehicle Info</div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="step-item" id="indicator2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Personal Info</div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="step-item" id="indicator3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Residential</div>
+                    <div class="step-line"></div>
+                </div>
+                <div class="step-item" id="indicator4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Income</div>
+                </div>
+            </div>
+
+            <!-- ✅ Form with proper attributes -->
+            <form id="mainForm" method="post" asp-action="Finance" asp-controller="Website">
+                @Html.AntiForgeryToken()
+                
+                <!-- Step 1 -->
+                <div id="step1">
+                    <div class="card p-4 shadow-sm">
+                        <h3 class="text-center font-weight-bold mb-4" style="color: #007bff;">
+                            <i class="fas fa-file-alt mr-2"></i> Credit Application
+                        </h3>
+
+                        <!-- Application Type -->
+                        <h5 class="text-center">Application Type</h5>
+                        <div class="form-group text-center d-flex justify-content-center">
+                            <label class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="ApplicationType" value="individual" onchange="toggleRelationship()" required />
+                                <i class="fas fa-user mr-2"></i> Individual
+                            </label>
+                            <label class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="ApplicationType" value="joint" onchange="toggleRelationship()" required />
+                                <i class="fas fa-users mr-2"></i> Joint
+                            </label>
+                        </div>
+
+                        <!-- Relationship Dropdown -->
+                        <div class="form-group text-center mt-3" id="relationshipField" style="display:none;">
+                            <label for="relationship"><i class="fas fa-handshake mr-2"></i> Relationship</label>
+                            <select class="form-control w-50 mx-auto" name="Relationship" id="relationship">
+                                <option value="">Select Relationship</option>
+                                <option value="relationship">Relationship</option>
+                                <option value="resides_with">Resides With</option>
+                                <option value="parents">Parents</option>
+                                <option value="others">Others</option>
+                            </select>
+                        </div>
+
+                        <!-- Vehicle Of Interest -->
+                        <h5 class="text-center mt-5">Vehicle Of Interest</h5>
+                        <div class="form-group text-center">
+                            <select class="form-control w-75 mx-auto" name="VehicleId" required>
+                                <option value="">Select Vehicle</option>
+                                @if (ViewBag.Cars != null)
+                                {
+                                    @foreach (var car in ViewBag.Cars as List<Car_web.Models.Car>)
+                                    {
+                                        var displayText = $"{car.Year} {car.Brand} {car.Model} - VIN: {car.Vin} - STOCK ID: {car.Stock_id} - ${car.Price}";
+                                        var isSelected = ViewBag.SelectedCar == displayText ? "selected" : "";
+                                        @:<option value="@displayText" @isSelected>@displayText</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Vehicle Details -->
+                        <h5 class="text-center mt-5">Vehicle/Motorcycle Details</h5>
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-4">
+                                <select class="form-control" name="PurchaseType" required>
+                                    <option value="">Purchase Type</option>
+                                    <option value="Lease">Lease</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Cash">Cash</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <select class="form-control" name="IntendedUse" required>
+                                    <option value="">Intended Use</option>
+                                    <option value="Personal">Personal</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Commercial">Commercial</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <select class="form-control" name="Condition" required>
+                                    <option value="">Condition</option>
+                                    <option value="New">New</option>
+                                    <option value="Used">Used</option>
+                                    <option value="Certified Pre-Owned">Certified Pre-Owned</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-3">
+                                <select class="form-control" name="Year" required>
+                                    <option value="">Year</option>
+                                    @for (int i = DateTime.Now.Year; i >= 1990; i--)
+                                    {
+                                        <option value="@i">@i</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <select class="form-control" name="Make" required>
+                                    <option value="">Make</option>
+                                    <option value="Toyota">Toyota</option>
+                                    <option value="Honda">Honda</option>
+                                    <option value="Ford">Ford</option>
+                                    <option value="Chevrolet">Chevrolet</option>
+                                    <option value="BMW">BMW</option>
+                                    <option value="Mercedes">Mercedes</option>
+                                    <option value="Kia">Kia</option>
+                                    <option value="Hyundai">Hyundai</option>
+                                    <option value="Audi">Audi</option>
+                                    <option value="Nissan">Nissan</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <input type="text" class="form-control" name="Model" placeholder="Model" required />
+                            </div>
+                            <div class="form-group col-md-3">
+                                <input type="text" class="form-control" name="Trim" placeholder="Trim" required />
+                            </div>
+                        </div>
+
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <input type="text" class="form-control" name="StockNumber" placeholder="Stock Number" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <input type="text" class="form-control" name="VIN" placeholder="VIN" required />
+                            </div>
+                        </div>
+
+                        <h5 class="text-center mt-5">Purchase Information</h5>
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <input type="number" class="form-control" name="PurchaseMonths" placeholder="Months *" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <input type="number" class="form-control" name="LeaseMilesPerYear" placeholder="Lease Miles/Year *" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <input type="number" class="form-control" name="DownPayment" placeholder="Down Payment *" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <input type="number" class="form-control" name="MonthlyPayment" placeholder="Monthly Payment *" required />
+                            </div>
+                        </div>
+
+                        <h5 class="text-center mt-5">Amount to Finance</h5>
+                        <div class="form-group text-center">
+                            <input type="text" class="form-control w-50 mx-auto" name="AmountToFinance" placeholder="Amount" required />
+                        </div>
+
+                        <h5 class="text-center mt-5">Financing Information</h5>
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <input type="text" class="form-control" name="PreferredTerm" placeholder="Preferred Term" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <input type="text" class="form-control" name="FinancingDownPayment" placeholder="Down Payment" required />
+                            </div>
+                        </div>
+
+                        <h5 class="text-center mt-5">Trade-in</h5>
+                        <div class="form-group text-center">
+                            <label style="font-size: 16px; font-weight: 600;">Do you have a trade-in?</label><br />
+                            <label class="mr-3" style="cursor: pointer;">
+                                <input type="radio" name="HasTrade" value="true" onchange="toggleTradeForm(true)" required /> 
+                                <i class="fas fa-check-circle text-success ml-1"></i> Yes
+                            </label>
+                            <label style="cursor: pointer;">
+                                <input type="radio" name="HasTrade" value="false" onchange="toggleTradeForm(false)" required /> 
+                                <i class="fas fa-times-circle text-danger ml-1"></i> No
+                            </label>
+                        </div>
+
+                        <div id="tradeForm" style="display:none">
+                            <div class="form-row justify-content-center">
+                                <div class="form-group col-md-4">
+                                    <select class="form-control" name="TradeYear" data-trade>
+                                        <option value="">Year</option>
+                                        @for (int y = DateTime.Now.Year; y >= 1990; y--)
+                                        {
+                                            <option>@y</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <select class="form-control" name="TradeMake" data-trade>
+                                        <option value="">Make</option>
+                                        <option>Honda</option>
+                                        <option>Toyota</option>
+                                        <option>Ford</option>
+                                        <option>Chevrolet</option>
+                                        <option>BMW</option>
+                                        <option>Audi</option>
+                                        <option>Mercedes</option>
+                                        <option>Kia</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <input type="text" class="form-control" name="TradeModel" placeholder="Model" data-trade />
+                                </div>
+                            </div>
+                            <div class="form-row justify-content-center">
+                                <div class="form-group col-md-4">
+                                    <input type="text" class="form-control" name="TradeMileage" placeholder="Mileage" data-trade />
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <input type="text" class="form-control" name="TradeVIN" placeholder="VIN" data-trade />
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <input type="text" class="form-control" name="TradePayoffValue" placeholder="Payoff Value" data-trade />
+                                </div>
+                            </div>
+                            <div class="form-group text-center">
+                                <textarea class="form-control w-75 mx-auto" name="TradeNotes" placeholder="Notes" data-trade rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-primary btn-lg px-5" onclick="validateStep1()">
+                                Next Step <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="step2" style="display:none">
+                    <div class="card p-4 shadow-sm">
+                        <h3 class="text-center font-weight-bold mb-4" style="color: #007bff;">
+                            <i class="fas fa-user-circle mr-2"></i> Personal Information
+                        </h3>
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-user mr-2"></i> First Name *</label>
+                                <input type="text" class="form-control" name="FirstName" placeholder="Enter first name" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-user mr-2"></i> Last Name *</label>
+                                <input type="text" class="form-control" name="LastName" placeholder="Enter last name" required />
+                            </div>
+                        </div>
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-envelope mr-2"></i> Email *</label>
+                                <input type="email" class="form-control" name="Email" placeholder="your@email.com" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-phone mr-2"></i> Phone *</label>
+                                <input type="text" class="form-control" name="Phone" placeholder="(123) 456-7890" required />
+                            </div>
+                        </div>
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-id-card mr-2"></i> SSN (9 digits) *</label>
+                                <input type="text" class="form-control" maxlength="9" name="SSN" placeholder="123456789" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-calendar-alt mr-2"></i> Date of Birth *</label>
+                                <input type="date" class="form-control" name="DateOfBirth" required />
+                            </div>
+                        </div>
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-id-badge mr-2"></i> License # *</label>
+                                <input type="text" class="form-control" name="LicenseNumber" placeholder="Driver's License Number" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-clock mr-2"></i> License Expiry *</label>
+                                <input type="date" class="form-control" name="LicenseExpiry" required />
+                            </div>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-secondary mr-3 px-4" onclick="showStep(1)">
+                                <i class="fas fa-arrow-left mr-2"></i> Back
+                            </button>
+                            <button type="button" class="btn btn-primary px-5" onclick="validateStep2()">
+                                Next Step <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="step3" style="display:none">
+                    <div class="card p-4 shadow-sm">
+                        <h3 class="text-center font-weight-bold mb-4" style="color: #007bff;">
+                            <i class="fas fa-home mr-2"></i> Residential Information
+                        </h3>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-map-marker-alt mr-2"></i> Address *</label>
+                            <input type="text" class="form-control" name="Address" placeholder="Street Address" required />
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label><i class="fas fa-city mr-2"></i> City *</label>
+                                <select class="form-control" name="City" required>
+                                    <option value="">Select City</option>
+                                    <option value="Chicago">Chicago</option>
+                                    <option value="Aurora">Aurora</option>
+                                    <option value="Naperville">Naperville</option>
+                                    <option value="Lockport">Lockport</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label><i class="fas fa-flag mr-2"></i> State *</label>
+                                <select class="form-control" name="State" required>
+                                    <option value="">Select State</option>
+                                    <option value="Illinois">Illinois</option>
+                                    <option value="Indiana">Indiana</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label><i class="fas fa-mail-bulk mr-2"></i> Zip Code *</label>
+                                <input type="text" class="form-control" name="ZipCode" placeholder="Zip Code" required />
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-dollar-sign mr-2"></i> Monthly Rent/Mortgage *</label>
+                                <input type="number" class="form-control" name="MonthlyRent" placeholder="$" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-user-tie mr-2"></i> Who do you pay rent to? *</label>
+                                <input type="text" class="form-control" name="RentPayee" placeholder="Landlord/Bank name" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-female mr-2"></i> Mother's Maiden Name *</label>
+                            <input type="text" class="form-control" name="MothersMaidenName" placeholder="For security purposes" required />
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-secondary mr-3 px-4" onclick="showStep(2)">
+                                <i class="fas fa-arrow-left mr-2"></i> Back
+                            </button>
+                            <button type="button" class="btn btn-primary px-5" onclick="validateStep3()">
+                                Next Step <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div id="step4" style="display:none">
+                    <div class="card p-4 shadow-sm">
+                        <h3 class="text-center font-weight-bold mb-4" style="color: #007bff;">
+                            <i class="fas fa-money-bill-wave mr-2"></i> Additional Income
+                        </h3>
+
+                        <div class="form-row justify-content-center">
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-dollar-sign mr-2"></i> Amount ($) *</label>
+                                <input type="number" class="form-control" name="AdditionalIncomeAmount" placeholder="Income Amount" required />
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label><i class="fas fa-briefcase mr-2"></i> Income Source *</label>
+                                <input type="text" class="form-control" name="IncomeSource" placeholder="e.g., Part-Time Job, Rent" required />
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-5">
+                            <button class="btn btn-secondary mr-3 px-4" type="button" onclick="showStep(3)">
+                                <i class="fas fa-arrow-left mr-2"></i> Back
+                            </button>
+                            <button type="submit" class="btn btn-success btn-lg px-5">
+                                <i class="fas fa-paper-plane mr-2"></i> Submit Application
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card p-4 mb-4 sidebar-card">
+                <h5 class="font-weight-bold mb-3" style="color: #007bff;">
+                    <i class="fas fa-info-circle mr-2"></i> Dealer Information
+                </h5>
+                <p><strong><i class="fas fa-phone text-primary mr-2"></i> Phone:</strong> (815)-779-6638</p>
+                <p><strong><i class="fas fa-map-marker-alt text-primary mr-2"></i> Address:</strong> 15523 Weber Rd Unit 106, Lockport, IL 60446</p>
+                <p><strong><i class="fas fa-clock text-primary mr-2"></i> Opening Hours:</strong></p>
+                <ul class="list-unstyled ml-2">
+                    <li><i class="fas fa-check-circle text-success mr-2"></i> Mon-Sat: 08:00 am – 06:00 pm</li>
+                    <li><i class="fas fa-times-circle text-danger mr-2"></i> Sunday: <span class="text-danger font-weight-bold">Closed</span></li>
+                </ul>
+            </div>
+
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success mt-3" style="border-radius: 10px; border-left: 4px solid #28a745;">
+                    <i class="fas fa-check-circle mr-2"></i> @TempData["Message"]
+                </div>
+            }
+
+            <form id="requestForm" asp-action="request" asp-controller="Website" method="post">
+                <div class="card p-4 shadow-sm" style="border-radius: 15px;">
+                    <h6 class="font-weight-bold mb-3" style="color: #007bff;">
+                        <i class="fas fa-question-circle mr-2"></i> Request More Info
+                    </h6>
+                    <input type="text" name="FirstName" class="form-control mb-3" placeholder="First Name *" required />
+                    <input type="text" name="LastName" class="form-control mb-3" placeholder="Last Name *" required />
+                    <input type="email" name="Email" class="form-control mb-3" placeholder="Email *" required />
+                    <input type="tel" name="Phone" class="form-control mb-3" placeholder="Phone *" required />
+                    <textarea name="Message" class="form-control mb-3" placeholder="Enter your message here *" rows="4" required></textarea>
+                    <div class="mb-3">
+                        <label style="cursor: pointer;">
+                            <input type="checkbox" name="PreferCall" value="true" /> 
+                            <i class="fas fa-phone-alt text-primary ml-1"></i> Call
+                        </label>
+                        <label class="ml-3" style="cursor: pointer;">
+                            <input type="checkbox" name="PreferSMS" value="true" /> 
+                            <i class="fas fa-sms text-success ml-1"></i> SMS
+                        </label>
+                        <label class="ml-3" style="cursor: pointer;">
+                            <input type="checkbox" name="PreferEmail" value="true" /> 
+                            <i class="fas fa-envelope text-info ml-1"></i> Email
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100 mt-2">
+                        <i class="fas fa-paper-plane mr-2"></i> Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Vehicles Section -->
+<section class="ftco-section ftco-no-pt bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-12 heading-section text-center ftco-animate mb-5" style="padding-top: 80px;">
+                <h2 class="mb-2" style="font-size: 36px; font-weight: 700; color: #1a1a1a; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="fas fa-car mr-2 text-primary"></i> Featured Vehicles
+                </h2>
+                <p class="lead" style="color: #666; font-size: 18px;">Explore our premium collection of luxury and performance cars</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="carousel-car owl-carousel">
+                    @if (ViewBag.Cars != null)
+                    {
+                        @foreach (var car in ViewBag.Cars as List<Car_web.Models.Car>)
+                        {
+                            var firstImage = (car.ImagePath ?? "").Split(',').FirstOrDefault() ?? "default.jpg";
+                            <div class="item">
+                                <div style="border-radius: 15px; overflow: hidden; background: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; border: 1px solid #eee;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 30px rgba(0,123,255,0.15)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';">
+                                    <div style="background-image: url('@Url.Content("~/uploads/" + firstImage)'); height: 240px; background-size: cover; background-position: center; position: relative;">
+                                        <div style="position: absolute; top: 15px; right: 15px; background: linear-gradient(45deg, #007bff, #0056d2); color: white; padding: 8px 15px; border-radius: 20px; font-weight: bold; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                                            @car.Year
+                                        </div>
+                                    </div>
+                                    <div style="padding: 25px;">
+                                        <h4 style="margin: 0 0 8px; font-size: 22px; color: #222; font-weight: 700;">@car.Brand</h4>
+                                        <p style="margin: 0 0 15px; color: #777; font-size: 16px;">@car.Model</p>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                            <span style="color: #007bff; font-weight: bold; font-size: 20px;">
+                                                <i class="fas fa-dollar-sign"></i>@string.Format("{0:N0}", car.Price)
+                                            </span>
+                                            <a href="@Url.Action("cardetail", "Website", new { id= car.Stock_id })" style="padding: 10px 20px; background: linear-gradient(45deg, #007bff, #0056d2); color: #fff; font-size: 14px; font-weight: 600; border-radius: 8px; text-decoration: none; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,123,255,0.3);" onmouseover="this.style.background='linear-gradient(45deg, #3399ff, #007bff)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='linear-gradient(45deg, #007bff, #0056d2)'; this.style.transform='translateY(0)';">
+                                                <i class="fas fa-eye mr-1"></i> View Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ✅ COMPLETE JAVASCRIPT WITH DEBUGGING -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // UPDATE PROGRESS INDICATORS
+    function updateProgressIndicators(currentStep) {
+        for (let i = 1; i <= 4; i++) {
+            const indicator = document.getElementById("indicator" + i);
+            if (indicator) {
+                indicator.classList.remove("active", "completed");
+                if (i < currentStep) {
+                    indicator.classList.add("completed");
+                } else if (i === currentStep) {
+                    indicator.classList.add("active");
+                }
+            }
+        }
+    }
+
+    // SHOW STEP FUNCTION
+    window.showStep = function (step) {
+        for (let i = 1; i <= 4; i++) {
+            const div = document.getElementById("step" + i);
+            if (div) div.style.display = "none";
+        }
+        const target = document.getElementById("step" + step);
+        if (target) {
+            target.style.display = "block";
+            updateProgressIndicators(step);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    };
+
+    // TOGGLE RELATIONSHIP
+    window.toggleRelationship = function () {
+        const jointRadio = document.querySelector('input[name="ApplicationType"][value="joint"]');
+        const field = document.getElementById("relationshipField");
+        const select = document.getElementById("relationship");
+
+        if (jointRadio && jointRadio.checked) {
+            field.style.display = "block";
+            select.setAttribute("required", "required");
+        } else {
+            field.style.display = "none";
+            select.removeAttribute("required");
+            select.value = "";
+        }
+    };
+
+    // TOGGLE TRADE-IN FORM
+    window.toggleTradeForm = function (show) {
+        const tradeForm = document.getElementById("tradeForm");
+        if (!tradeForm) return;
+
+        const fields = tradeForm.querySelectorAll("[data-trade]");
+        if (show) {
+            tradeForm.style.display = "block";
+            fields.forEach(f => f.setAttribute("required", "required"));
+        } else {
+            tradeForm.style.display = "none";
+            fields.forEach(f => {
+                f.removeAttribute("required");
+                f.value = "";
+                f.classList.remove("is-invalid");
+            });
+        }
+    };
+
+    // VALIDATE STEP FIELDS
+    function validateStepFields(stepId) {
+        const step = document.getElementById(stepId);
+        if (!step) return true;
+        let isValid = true;
+        const requiredFields = step.querySelectorAll("[required]");
+
+        requiredFields.forEach(field => {
+            if (field.offsetParent === null) return;
+            let validField = true;
+
+            if (field.type === "radio") {
+                const checked = step.querySelector(`input[name="${field.name}"]:checked`);
+                validField = !!checked;
+            } else if (!field.value.trim()) {
+                validField = false;
+            }
+
+            if (!validField) {
+                field.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                field.classList.remove("is-invalid");
+            }
+        });
+
+        return isValid;
+    }
+
+    // STEP HANDLERS
+    window.validateStep1 = function () {
+        if (validateStepFields("step1")) {
+            showStep(2);
+        } else {
+            Swal.fire({
+                icon: "warning",
+                title: "Incomplete Step",
+                text: "Please complete all required fields in Step 1 before proceeding.",
+                confirmButtonColor: "#007bff"
+            });
+        }
+    };
+
+    window.validateStep2 = function () {
+        if (validateStepFields("step2")) {
+            showStep(3);
+        } else {
+            Swal.fire({
+                icon: "warning",
+                title: "Incomplete Step",
+                text: "Please complete all required fields in Step 2 before proceeding.",
+                confirmButtonColor: "#007bff"
+            });
+        }
+    };
+
+    window.validateStep3 = function () {
+        if (validateStepFields("step3")) {
+            showStep(4);
+        } else {
+            Swal.fire({
+                icon: "warning",
+                title: "Incomplete Step",
+                text: "Please complete all required fields in Step 3 before proceeding.",
+                confirmButtonColor: "#007bff"
+            });
+        }
+    };
+
+    // ✅ FINAL SUBMIT — only for mainForm (finance)
+    const financeForm = document.getElementById("mainForm");
+    if (financeForm) {
+        financeForm.addEventListener("submit", function (e) {
+            // 🚨 Make sure it's the finance form, not request form
+            if (e.target.id !== "mainForm") return;
+
+            e.preventDefault();
+
+            if (validateStepFields("step4")) {
+                Swal.fire({
+                    icon: "success",
+                    title: "Application Submitted!",
+                    text: "Thank you for your submission. We will review your application shortly.",
+                    confirmButtonColor: "#28a745",
+                    confirmButtonText: "Great!"
+                }).then(() => {
+                    financeForm.submit();
+                });
+            } else {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Incomplete Form",
+                    text: "Please complete all required fields before submitting.",
+                    confirmButtonColor: "#dc3545"
+                });
+            }
+        });
+    }
+
+    // Remove invalid class on input
+    document.querySelectorAll('input, select, textarea').forEach(field => {
+        field.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+
+});
+</script>

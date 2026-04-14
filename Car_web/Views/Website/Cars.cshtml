@@ -1,0 +1,565 @@
+﻿@using System.Globalization
+@using Azure.Core
+@{
+    Layout = "_layout";
+}
+@model List<Car>
+
+<section class="hero-wrap hero-wrap-2 js-fullheight text-white"
+         style="background-image: url('../images/bg_3.jpg'); min-height: 450px; height: 450px; max-height: 560px;"
+         data-stellar-background-ratio="0.5">
+
+    <!-- Dark overlay for text clarity -->
+    <div style="position: absolute; top: 0; bottom: 0; right: 0; left: 0; background: rgba(0,0,0,0.5); z-index: 1;"></div>
+
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row no-gutters slider-text justify-content-start" style="padding-top: 450px;">
+            <div class="col-md-9 ftco-animate">
+
+                <!-- Breadcrumb -->
+                <p class="breadcrumbs mb-2 fw-semibold">
+                    <span class="me-2">
+                        <a href="@Url.Action("Index", "Website")" class="text-white text-decoration-none">
+                            Home <i class="ion-ios-arrow-forward"></i>
+                        </a>
+                    </span>
+                    <span class="text-white">Cars <i class="ion-ios-arrow-forward"></i></span>
+                </p>
+
+                <!-- Heading -->
+                <h1 class="mb-3 display-5 fw-bold text-white bread">Choose Your Car</h1>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .filter-sidebar {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        position: sticky;
+        top: 20px;
+    }
+
+    .filter-header {
+        background-color: black;
+        color: white;
+        padding: 20px;
+        border-radius: 8px 8px 0 0;
+        margin: -1px -1px 0 -1px;
+    }
+
+    .filter-body {
+        padding: 20px;
+    }
+
+    .form-label-custom {
+        font-size: 13px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+    }
+
+        .form-label-custom i {
+            margin-right: 6px;
+            color: #007bff;
+            font-size: 14px;
+        }
+
+    .form-control-custom {
+        border: 1.5px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+        .form-control-custom:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+    .btn-search {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        border: none;
+        color: white;
+        padding: 12px;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: all 0.3s;
+    }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+            color: white;
+        }
+
+    .btn-reset {
+        background: #f7fafc;
+        border: 1.5px solid #e2e8f0;
+        color: #4a5568;
+        padding: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+        .btn-reset:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            color: #2d3748;
+        }
+
+    .car-card {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        border: 1px solid #f0f0f0;
+    }
+
+        .car-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-4px);
+        }
+
+    .car-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        height: 220px;
+    }
+
+        .car-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+    .car-card:hover .car-image-wrapper img {
+        transform: scale(1.05);
+    }
+
+    .stock-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+    }
+
+    .car-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 8px;
+    }
+
+    .car-price {
+        font-size: 24px;
+        font-weight: 800;
+        color: #007bff;
+        margin-bottom: 12px;
+    }
+
+    .car-specs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .spec-item {
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        color: #718096;
+        background: #f7fafc;
+        padding: 6px 10px;
+        border-radius: 6px;
+    }
+
+      .spec-item i {
+         margin-right: 5px;
+          color: #007bff;
+            font-size: 13px;
+        }
+
+    .car-description {
+        font-size: 13px;
+        color: #718096;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .btn-details {
+        background: #007bff;
+        color: white;
+        padding: 10px 24px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        border: none;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .btn-details:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+    .results-header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        margin-bottom: 20px;
+    }
+
+    .result-count {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+        .result-count span {
+            color: #007bff;
+        }
+
+    .alert-custom {
+        border: none;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .divider {
+        height: 1px;
+        background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+        margin: 20px 0;
+    }
+</style>
+
+<section class="ftco-section bg-light">
+    <div class="container-fluid px-4">
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3 mb-4">
+                <div class="filter-sidebar">
+                    <div class="filter-header">
+                        <h5 class="mb-0 d-flex text-light align-items-center">
+                            <i class="fas text-light fa-sliders-h mr-2"></i>
+                            Search Filters
+                        </h5>
+                    </div>
+                    <div class="filter-body">
+                        <form method="get" asp-action="Cars" asp-controller="Website">
+                            <button type="submit" class="btn btn-reset w-100 mb-3">
+                                <i class="fas fa-redo-alt mr-2"></i>Reset All Filters
+                            </button>
+
+                            @* Validation Messages *@
+                            @if (ViewBag.YearError != null)
+                            {
+                                <div class="alert alert-danger alert-custom mb-3">
+                                    <i class="fas fa-exclamation-circle mr-2"></i>@ViewBag.YearError
+                                </div>
+                            }
+                            @if (ViewBag.PriceError != null)
+                            {
+                                <div class="alert alert-danger alert-custom mb-3">
+                                    <i class="fas fa-exclamation-circle mr-2"></i>@ViewBag.PriceError
+                                </div>
+                            }
+                            @if (ViewBag.MileageError != null)
+                            {
+                                <div class="alert alert-danger alert-custom mb-3">
+                                    <i class="fas fa-exclamation-circle mr-2"></i>@ViewBag.MileageError
+                                </div>
+                            }
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-calendar-alt"></i>Min Year
+                                </label>
+                                <input type="number" name="minYear" class="form-control form-control-custom" placeholder="e.g. 2015" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-calendar-check"></i>Max Year
+                                </label>
+                                <input type="number" name="maxYear" class="form-control form-control-custom" placeholder="e.g. 2024" />
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-car"></i>Make
+                                </label>
+                                <select name="make" class="form-control form-control-custom">
+                                    <option value="">All Makes</option>
+                                    @foreach (var make in ViewBag.Makes as List<string>)
+                                    {
+                                        <option value="@make">@make</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-car-side"></i>Model
+                                </label>
+                                <select name="model" class="form-control form-control-custom">
+                                    <option value="">All Models</option>
+                                    @foreach (var modelItem in ViewBag.Models as List<string>)
+                                    {
+                                        <option value="@modelItem">@modelItem</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-gas-pump"></i>Fuel Type
+                                </label>
+                                <select name="fuelType" class="form-control form-control-custom">
+                                    <option value="">All Fuel Types</option>
+                                    <option>Petrol</option>
+                                    <option>Diesel</option>
+                                    <option>Hybrid</option>
+                                    <option>Electric</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-cogs"></i>Transmission
+                                </label>
+                                <select name="transmission" class="form-control form-control-custom">
+                                    <option value="">All Transmissions</option>
+                                    <option>Automatic</option>
+                                    <option>Manual</option>
+                                </select>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-dollar-sign"></i>Min Price (USD)
+                                </label>
+                                <input type="number" name="minPrice" class="form-control form-control-custom" placeholder="e.g. 5000" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-dollar-sign"></i>Max Price (USD)
+                                </label>
+                                <input type="number" name="maxPrice" class="form-control form-control-custom" placeholder="e.g. 80000" />
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="form-group">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-tachometer-alt"></i>Min Mileage
+                                </label>
+                                <input type="number" name="minMileage" class="form-control form-control-custom" placeholder="e.g. 0" />
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="form-label-custom">
+                                    <i class="fas fa-tachometer-alt"></i>Max Mileage
+                                </label>
+                                <input type="number" name="maxMileage" class="form-control form-control-custom" placeholder="e.g. 100000" />
+                            </div>
+
+                            <button type="submit" class="btn btn-search w-100">
+                                <i class="fas fa-search mr-2"></i>Search Cars
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Car Listings -->
+            <div class="col-lg-9">
+                @{
+                    var isSearchPerformed = !string.IsNullOrEmpty(Context.Request.Query["minYear"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["maxYear"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["make"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["model"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["fuelType"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["transmission"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["minPrice"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["maxPrice"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["minMileage"]) ||
+                    !string.IsNullOrEmpty(Context.Request.Query["maxMileage"]);
+                }
+
+                @if (isSearchPerformed)
+                {
+                    <div class="results-header">
+                        @if (ViewBag.ResultCount != null && ViewBag.ResultCount > 0)
+                        {
+                            <p class="result-count mb-0">
+                                <i class="fas fa-check-circle text-success mr-2"></i>
+                                Found <span>@ViewBag.ResultCount</span> vehicles matching your search
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="result-count mb-0">
+                                <i class="fas fa-info-circle text-warning mr-2"></i>
+                                No vehicles found. Try adjusting your filters.
+                            </p>
+                        }
+                    </div>
+                }
+
+                <div class="row">
+                    @foreach (var item in Model)
+                    {
+                        var firstImage = item.ImagePath?.Split(',').FirstOrDefault();
+                        decimal price = item.Price ?? 0;
+
+                        <div class="col-lg-6 mb-4">
+                            <div class="car-card">
+                                <div class="car-image-wrapper">
+                                    <img src="@Url.Content("~/uploads/" + firstImage)" alt="@item.Brand @item.Model" />
+                                    <span class="stock-badge">Stock #@item.Stock_id</span>
+                                </div>
+                                <div class="p-3">
+                                    <h3 class="car-title">@item.Year @item.Brand @item.Model</h3>
+                                    <div class="car-price">@price.ToString("C0", CultureInfo.CreateSpecificCulture("en-US"))</div>
+
+                                    <div class="car-specs">
+                                        <span class="spec-item">
+                                            <i class="fas fa-tachometer-alt"></i>
+                                            @item.Mileage Mi
+                                        </span>
+                                        <span class="spec-item">
+                                            <i class="fas fa-cogs"></i>
+                                            @item.Transmission
+                                        </span>
+                                        <span class="spec-item">
+                                            <i class="fas fa-gas-pump"></i>
+                                            @item.FuelType
+                                        </span>
+                                        <span class="spec-item">
+                                            <i class="fas fa-users"></i>
+                                            @item.Seats Seats
+                                        </span>
+                                        <span class="spec-item">
+                                            <i class="fas fa-palette"></i>
+                                            @item.Color
+                                        </span>
+                                        <span class="spec-item">
+                                            <i class="fas fa-engine"></i>
+                                            @item.Engine
+                                        </span>
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(item.Description))
+                                    {
+                                        <p class="car-description">
+                                            @item.Description?.Substring(0, Math.Min(120, item.Description.Length))...
+                                        </p>
+                                    }
+
+                                    <a href="@Url.Action("cardetail", "website", new { id = item.Stock_id })" class="btn-details">
+                                        <i class="fas fa-arrow-right mr-2"></i>View Full Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ftco-section ftco-no-pt bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-12 heading-section text-center mb-5" style="padding-top: 80px;">
+                <h2 class="mb-3" style="font-size: 44px; font-weight: 800; color: #1a1a1a;">
+                    <i class="fas fa-car-side text-primary mr-2"></i> Featured Vehicles
+                </h2>
+                <p style="color: #555; font-size: 16px;">Browse our exclusive collection...</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="carousel-car owl-carousel">
+                    @foreach (var row in Model)
+                    {
+                        var firstImage = row.ImagePath?.Split(',').FirstOrDefault();
+                        <div class="item" style="padding: 10px;">
+                            <div style="
+                                        border-radius: 15px;
+                                        overflow: hidden;
+                                        background: #fff;
+                                        border: 1px solid #ddd;
+                                        transition: all 0.3s ease;
+                                        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+                                        transform: translateY(0);
+                                    "
+                                 onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 30px rgba(0, 0, 0, 0.12)';"
+                                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';">
+                                <div style="background-image: url('@Url.Content("~/uploads/" + firstImage)'); height: 240px; background-size: cover; background-position: center;">
+                                </div>
+                                <div style="padding: 20px;">
+                                    <h4 style="margin: 0 0 8px; font-size: 22px; color: #222; font-weight: 700;">@row.Brand</h4>
+                                    <p style="margin: 0 0 15px; color: #777; font-size: 15px;">@row.Model</p>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                        <span style="color: #007bff; font-weight: bold; font-size: 18px;">$@string.Format("{0:N0}", row.Price)</span>
+                                        <a href="@Url.Action("cardetail", "website", new { id = row.Stock_id })"
+                                           style="
+                                                   padding: 10px 20px;
+                                                   background-color: #007bff;
+                                                   color: #fff;
+                                                   font-size: 14px;
+                                                   font-weight: 600;
+                                                   border-radius: 30px;
+                                                   text-decoration: none;
+                                                   box-shadow: 0 4px 10px rgba(0, 123, 255, 0.4);
+                                                   transition: background 0.3s ease;
+                                                   display: inline-flex;
+                                                   align-items: center;
+                                                    ">
+                                            <i class="fas fa-arrow-right mr-1" style="margin-right: 6px;"></i> View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

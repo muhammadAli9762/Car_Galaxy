@@ -1,0 +1,184 @@
+﻿<!-- Floating AI Button -->
+<div id="chatbot-launcher"
+     class="position-fixed"
+     style="bottom: 20px; right: 20px; z-index: 1050;">
+    <button type="button"
+            class="btn"
+            data-bs-toggle="modal"
+            data-bs-target="#chatbotModal"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Chat with Car Assistant"
+            style="
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #007bff, #00aaff);
+                border: none;
+                box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+            "
+            onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,123,255,0.6)'"
+            onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,123,255,0.4)'">
+        <i class="bi bi-robot fs-2 text-white"></i>
+    </button>
+</div>
+
+
+<!-- Tooltip Styling -->
+<style>
+    .tooltip {
+        font-size: 1rem !important;
+        font-weight: 500;
+        opacity: 1 !important;
+        margin-bottom: 8px !important;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        tooltipTriggerList.forEach(function (el) {
+            new bootstrap.Tooltip(el, {
+                placement: 'top',
+                trigger: 'hover focus',
+                delay: { show: 0, hide: 0 }
+            });
+        });
+    });
+</script>
+
+<!-- Chat Modal -->
+<div class="modal fade ai-chatbox" id="chatbotModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-end modal-lg">
+        <div class="modal-content border-0 shadow-lg glass-modal">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-white">🤖 Smart Car Assistant</h5>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="container-fluid p-3">
+                    <div class="card shadow-sm border-0 glass-card">
+                        <div class="card-header border-0 text-white text-center fw-bold">
+                            🚘 Car Assistant Chat
+                        </div>
+
+                        <!-- ✅ FIXED: Removed flex layout -->
+                        <div class="card-body chatbox" id="chatbox" style="height: 250px; overflow-y: auto;">
+
+                            <!-- Messages will appear here -->
+                        </div>
+
+                        <div class="card-footer border-0 bg-transparent">
+                            <div class="input-group">
+                                <input type="text" id="userInput" class="form-control"
+                                       placeholder="Ask about cars...">
+                                <button class="btn send-btn fw-bold">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.sendMessage = async function () {
+        try {
+          const input = document.getElementById('userInput');
+          const chatbox = document.getElementById('chatbox');
+          if (!input || !chatbox) return;
+
+          const prompt = input.value.trim();
+          if (!prompt) return;
+          input.value = '';
+
+          // ✅ User bubble (no align-self)
+          const userMsg = document.createElement('div');
+          userMsg.className = 'card border-0 mb-2';
+          userMsg.style.cssText = 'background: linear-gradient(135deg, #4facfe, #00f2fe); border-radius:12px; padding:12px; color:#fff; font-weight:500; box-shadow:0 4px 12px rgba(0,0,0,0.2); max-width:85%;';
+          userMsg.innerHTML = `
+            <div class="d-flex align-items-start">
+              <i class="bi bi-person-circle fs-4 me-2 text-light"></i>
+              <div>${prompt}</div>
+            </div>`;
+          chatbox.appendChild(userMsg);
+
+          // ✅ Loader bubble
+          document.getElementById('thinkingLoader')?.remove();
+          const Loader = document.createElement('div');
+          Loader.id = 'thinkingLoader';
+          Loader.className = 'card border-0 mb-2';
+          Loader.style.cssText = 'background: rgba(0,0,0,0.8); color:#fff; border-radius:12px; padding:12px; font-weight:700; max-width:85%;';
+          Loader.innerHTML = `
+            <div class="d-flex align-items-start">
+              <i class="bi bi-robot fs-4 me-2 text-warning"></i>
+              <div><span class="thinking-dots">Thinking...</span></div>
+            </div>`;
+          chatbox.appendChild(Loader);
+
+          const minVisibleTime = 700;
+          const start = Date.now();
+
+          // ✅ Fetch Gemini response
+          const response = await fetch('/Chat/Ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `message=${encodeURIComponent(prompt)}`
+          });
+
+          let data;
+          try {
+            data = await response.json();
+          } catch {
+            data = { response: "❌ Invalid server response" };
+          }
+          const text = data?.response ?? "❌ No response";
+
+          const elapsed = Date.now() - start;
+          if (elapsed < minVisibleTime) {
+            await new Promise(r => setTimeout(r, minVisibleTime - elapsed));
+          }
+
+          document.getElementById('thinkingLoader')?.remove();
+
+          // ✅ Bot bubble (direct HTML injection)
+          const botMsg = document.createElement('div');
+          botMsg.className = 'card border-0 mb-2';
+          botMsg.innerHTML = text; // Gemini response already formatted
+          chatbox.appendChild(botMsg);
+
+        } catch (err) {
+          console.error(err);
+          document.getElementById('thinkingLoader')?.remove();
+          chatbox.innerHTML += `
+            <div class='alert alert-danger'>
+              ❌ Failed to connect to Gemini service. Please try again later.
+            </div>`;
+        } finally {
+          try {
+            document.getElementById('userInput').value = '';
+          } catch (e) {
+            console.error('❌ Failed to clear input', e);
+          }
+        }
+      };
+
+      // Button listener
+      document.querySelector('.send-btn')?.addEventListener('click', () => window.sendMessage());
+
+      // Enter key listener
+      document.getElementById('userInput')?.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') window.sendMessage();
+      });
+    });
+</script>

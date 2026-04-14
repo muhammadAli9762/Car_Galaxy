@@ -1,0 +1,102 @@
+﻿@model List<Car_web.Models.Car>
+@{
+    Layout = "_Layout";
+}
+
+<section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('../images/bg_3.jpg'); background-size: cover;" data-stellar-background-ratio="0.5">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start">
+            <div class="col-md-9 ftco-animate pb-5">
+                <p class="breadcrumbs">
+                    <span class="mr-2"><a href="/">Home <i class="ion-ios-arrow-forward"></i></a></span>
+                    <span>Inventory <i class="ion-ios-arrow-forward"></i></span>
+                </p>
+                <h1 class="mb-3 bread text-white">Discover Your Dream Car</h1>
+                <p class="text-light lead">Explore the best handpicked selection of premium vehicles available for sale across Illinois and nearby regions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ftco-section bg-light">
+    <div class="container">
+        @if (Model != null && Model.Any())
+        {
+            <div class="row mb-4">
+                <div class="col-md-12 text-center">
+                    <h2 class="mb-2">Available Vehicles</h2>
+                    <p class="text-muted">Found <span class="badge badge-primary">@Model.Count()</span> cars matching your search</p>
+                </div>
+            </div>
+            <div class="row">
+                @foreach (var car in Model)
+                {
+                    var firstImage = car.ImagePath?.Split(',').FirstOrDefault();
+                    <div class="col-md-6 col-lg-4 mb-4 ftco-animate">
+                        <div class="card h-100 shadow-sm border-0" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                            <div class="position-relative">
+                                <div style="background-image:url(@Url.Content("~/uploads/" + firstImage)); height: 220px; background-size: cover; background-position: center; border-radius: 0.25rem 0.25rem 0 0;"></div>
+                                <span class="badge badge-primary position-absolute" style="top: 15px; right: 15px; font-size: 0.9rem; padding: 0.5rem 0.8rem;">@car.Year</span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title font-weight-bold mb-2">@car.Brand @car.Model</h5>
+                                <div class="mb-3">
+                                    <span class="text-warning">★★★★★</span>
+                                    <small class="text-muted ml-1">(5.0)</small>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="badge badge-light border mr-2">
+                                        <i class="fa fa-calendar text-primary"></i> @car.Year
+                                    </span>
+                                    <span class="badge badge-light border">
+                                        <i class="fa fa-gas-pump text-primary"></i> @car.FuelType
+                                    </span>
+                                </div>
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <small class="text-muted d-block">Price</small>
+                                            <h4 class="text-primary mb-0 font-weight-bold">$@(car.Price?.ToString("N0") ?? "N/A")</h4>
+                                        </div>
+                                    </div>
+                                    <a href="@Url.Action("cardetail", "website", new { id = car.Stock_id })" class="btn btn-primary btn-block rounded-pill">
+                                        <i class="fa fa-eye mr-2"></i> View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-md-12 text-center py-5">
+                    <div class="py-5">
+                        <i class="fa fa-car fa-5x text-muted mb-4"></i>
+                        <h3 class="text-dark mb-3">No Cars Found</h3>
+                        <p class="text-muted mb-4">We couldn't find any vehicles matching your search criteria. Try adjusting your filters.</p>
+                        <a href="/Website/Cars" class="btn btn-primary btn-lg rounded-pill px-5">
+                            <i class="fa fa-arrow-left mr-2"></i> Back to All Listings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+    }
+
+    .badge-light {
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 500;
+    }
+</style>
